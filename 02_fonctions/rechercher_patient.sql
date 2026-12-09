@@ -1,19 +1,21 @@
--- rechecher patient
-drop function if exists rechercher_patient;
+-- ====== Rechercher ID d'un Patient (par email ou téléphone) =====
+DROP FUNCTION IF EXISTS rechercher_patient;
 
-delimiter //
+DELIMITER //
 
-create function rechercher_patient(p_email_patient varchar(50))
-returns int
-reads sql data
-begin
-    declare v_id int;
+CREATE FUNCTION rechercher_patient(p_identifiant VARCHAR(100))
+RETURNS INT
+READS SQL DATA
+BEGIN
+    DECLARE v_id INT DEFAULT NULL;
 
-    select id into v_id
-    from Patients
-    where email = p_email_patient;
+    SELECT id INTO v_id
+    FROM Patients
+    WHERE email = p_identifiant
+       OR telephone = p_identifiant
+    LIMIT 1;
 
     RETURN v_id;
-end //
+END //
 
-delimiter ;
+DELIMITER ;

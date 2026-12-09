@@ -1,34 +1,42 @@
--- ====== Enregistrer Urgence =====
+-- ====== Module 5 : Admission Urgence =====
 DROP PROCEDURE IF EXISTS EnregistrerUrgence;
+DROP PROCEDURE IF EXISTS sp_admission_urgence;
 
-DELIMITER \\
+DELIMITER //
 
-CREATE PROCEDURE EnregistrerUrgence(
-    IN p_id_patient INT,
-    IN p_date_arrivee DATETIME,
-    IN p_gravite VARCHAR(50)
+CREATE PROCEDURE sp_admission_urgence(
+    IN p_email_patient VARCHAR(100),
+    IN p_gravite VARCHAR(20)
 )
 BEGIN
     DECLARE v_patient_id INT DEFAULT NULL;
     DECLARE v_nouvelle_urgence_id INT;
 
-    -- 1. Vérifier si le patient existe dans la table Patients
-    SELECT id INTO v_patient_id
-    FROM Patients
-    WHERE id = p_id_patient
-    LIMIT 1;
+    -- 1. Récupérer l'ID du patient via son email (ou téléphone)
+    SET v_patient_id = rechercher_patient(p_email_patient);
 
     IF v_patient_id IS NULL THEN
-        SELECT 'Erreur : ce patient n''existe pas.' AS Message;
-    ELSE
-        -- 2. Inserer
-        INSERT INTO Urgences (id_patient, date_arrivee, gravite)
-        VALUES (p_id_patient, p_date_arrivee, p_gravite);
-
-        -- 3. Récupérer l'ID
-        SET v_nouvelle_urgence_id = LAST_INSERT_ID();
-        SELECT 'Urgence enregistrée' AS Statut, PrioriteUrgence(v_nouvelle_urgence_id) AS Delai_Max;
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Erreur : ce patient n''existe pas.';
     END IF;
-END \\
+
+    -- 2. Valider que p_gravite appartient aux niveaux autorisés
+    IF p_gravite NOT IN ('Critique', 'Urgent', 'Modéré', 'Mineur') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Erreur : gravité invalide (autorisé : Critique, Urgent, Modéré, Mineur).';
+    END IF;
+
+    -- 3. Insérer l'admission aux urgences avec la date/heure actuelle
+    INSERT INTO Urgences (id_patient, date_arrivee, gravite)
+    VALUES (v_patient_id, NOW(), p_gravite);
+
+    -- 4. Récupérer l'ID généré et afficher la confirmation avec le délai max
+    SET v_nouvelle_urgence_id = LAST_INSERT_ID();
+    SELECT
+        v_nouvelle_urgence_id AS id_urgence,
+        'Urgence enregistrée avec succès.' AS Statut,
+        p_gravite AS Gravite,
+        PrioriteUrgence(v_nouvelle_urgence_id) AS Delai_Max;
+END //
 
 DELIMITER ;
