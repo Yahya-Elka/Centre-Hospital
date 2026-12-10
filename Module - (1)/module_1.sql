@@ -1,14 +1,31 @@
+-- prendre id
+
+delimiter //
+create function fn_get_id(p_email varchar(100))
+returns int
+reads sql data
+begin  
+    return (select id from Patients where email = p_email);
+end //
+delimiter ;
 
 -- Fonction de l'age
 
 delimiter //
-create function fn_calculer_age_patient(p_id_patient INT)
+create function fn_calculer_age_patient(p_email varchar(100))
     returns int
     reads sql data
     begin
+        -- variables 
+        declare p_id_patient int;
         declare age int;
-        select date_naissance from Patients where id = p_id_patient;
-        set age = timestampdiff(year, date_naissance, curdate());
+        declare v_date_naissance date;
+
+        -- get id
+        select fn_get_id(p_email) into p_id_patient;
+
+        select date_naissance into v_date_naissance from Patients where id = p_id_patient;
+        set age = timestampdiff(year, v_date_naissance, curdate());
         return age;
     end //
 delimiter ;
@@ -29,31 +46,37 @@ create procedure sp_enregistrer_patient(
     out result varchar(20)
 )
     begin
-        begin try
-            insert into Patients 
-            (nom, prenom, date_naissance, genre, adresse, telephone, email, date_enregistrement)
-            values 
-            (p_nom, p_prenom, p_date_naissance, p_genre, p_adresse, p_telephone, p_email, p_date_enregistrement);
-            set result = 'Insertion complet';
-        end try ;
-        begin catch
-            set result = 'Patient deja insere';
-        end catch ;
+            if not exists (select 1 from Patients where email = p_email) then 
+                insert into Patients 
+                (nom, prenom, date_naissance, genre, adresse, telephone, email, date_enregistrement)
+                values 
+                (p_nom, p_prenom, p_date_naissance, p_genre, p_adresse, p_telephone, p_email, p_date_enregistrement);
+                set result = 'Insertion complet';
+            else 
+                set result = 'Patient deja insere';
+            end if;
+        
     end //
 delimiter ;
 
 
--- Dossier complet patient
+-- Dossier complet patient Serch
 
 delimiter //
-create procedure sp_dossier_complet_patient(in p_id_patient INT)
+create procedure sp_dossier_complet_patient(in p_email varchar(100))
     begin
-        if not exists (select 1 from Patients where id = p_id_patient) then 
+        -- variables 
+        declare p_id_patient int;
+
+        -- get id
+        select fn_get_id(p_email) into p_id_patient;
+
+        if p_id_patient is null then 
             select 'Patient introuvable';   
         else
 
             -- infos personnel
-            select *, fn_calculer_age_patient(p_id_patient) as age 
+            select *, fn_calculer_age_patient(p_email) as age 
             from Patients where id = p_id_patient;
 
             -- infos rdv traitement
@@ -97,3 +120,5 @@ begin
     end if;
 end //
 delimiter ;
+
+@id_patient 
