@@ -60,19 +60,11 @@ begin
     ) then
         set result = 'Aucun medecin disponible pour cette specialite';
     else
-        select 
-            m.id,
-            m.nom, 
-            m.prenom, 
-            m.email, 
-            m.statut, 
-            count(r.id) as nb_rdv_aujourdhui
+        select m.id,m.nom, m.prenom, m.email, m.statut, count(r.id) as nb_rdv_aujourdhui
         from Medecins m
         left join rendez_vous r 
-            on m.id = r.id_medecin 
-            and date(r.date_rdv) = curdate()
-        where m.specialite = v_specialite 
-          and m.statut in ('Disponible', 'De garde')
+        on m.id = r.id_medecin and date(r.date_rdv) = curdate()
+        where m.specialite = v_specialite and m.statut in ('Disponible', 'De garde')
         group by m.id, m.nom, m.prenom, m.email, m.statut
         order by nb_rdv_aujourdhui asc;
 
