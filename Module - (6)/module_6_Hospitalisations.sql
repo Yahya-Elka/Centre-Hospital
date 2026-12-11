@@ -114,12 +114,12 @@ BEGIN
 
     IF v_id_hospitalisation IS NULL THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : ce patient n''est pas hospitalisé actuellement.';
+            SET MESSAGE_TEXT = 'Erreur : ce patient n''est pas hospitalise actuellement.';
     END IF;
 
     IF p_date_sortie IS NULL OR p_date_sortie < v_date_entree THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : la date de sortie doit être supérieure ou égale à la date d''entrée.';
+            SET MESSAGE_TEXT = 'Erreur : la date de sortie doit être superieure ou egale a la date d''entree.';
     END IF;
 
     UPDATE Hospitalisations
@@ -130,7 +130,7 @@ BEGIN
 
     SELECT
         v_id_hospitalisation AS id_hospitalisation,
-        'Sortie enregistrée, chambre libérée.' AS Message,
+        'Sortie enregistree, chambre liberee.' AS Message,
         v_date_entree AS date_entree,
         p_date_sortie AS date_sortie,
         v_duree_jours AS duree_jours;
@@ -152,7 +152,7 @@ END //
 DELIMITER ;
 
 
--- ====== 5. [VUE ] v_hospitalisations_en_cours =====
+-- ====== 5. [VUE] v_hospitalisations_en_cours =====
 DROP VIEW IF EXISTS v_hospitalisations_en_cours;
 
 CREATE VIEW v_hospitalisations_en_cours AS

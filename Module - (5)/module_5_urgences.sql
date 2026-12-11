@@ -19,7 +19,7 @@ BEGIN
         RETURN 'Immédiat (0 - 15 min)';
     ELSEIF v_gravite = 'Urgent' THEN
         RETURN '30 min';
-    ELSEIF v_gravite = 'Modéré' THEN
+    ELSEIF v_gravite = 'Modere' THEN
         RETURN '1H';
     ELSEIF v_gravite = 'Mineur' THEN
         RETURN '3H - 5H';
@@ -69,9 +69,9 @@ BEGIN
             SET MESSAGE_TEXT = 'Erreur : ce patient n''existe pas.';
     END IF;
 
-    IF p_gravite NOT IN ('Critique', 'Urgent', 'Modéré', 'Mineur') THEN
+    IF p_gravite NOT IN ('Critique', 'Urgent', 'Modere', 'Mineur') THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : gravité invalide (autorisé : Critique, Urgent, Modéré, Mineur).';
+            SET MESSAGE_TEXT = 'Erreur : gravite invalide (autorisé : Critique, Urgent, Modere, Mineur).';
     END IF;
 
     INSERT INTO Urgences (id_patient, date_arrivee, gravite)
@@ -80,7 +80,7 @@ BEGIN
     SET v_nouvelle_urgence_id = LAST_INSERT_ID();
     SELECT
         v_nouvelle_urgence_id AS id_urgence,
-        'Urgence enregistrée avec succès.' AS Statut,
+        'Urgence enregistree avec succes.' AS Statut,
         p_gravite AS Gravite,
         PrioriteUrgence(v_nouvelle_urgence_id) AS Delai_Max;
 END //
@@ -88,7 +88,7 @@ END //
 DELIMITER ;
 
 
--- ====== 4. [PROCÉDURE] sp_file_attente_urgences =====
+-- ====== 4. [PROCEDURE] sp_file_attente_urgences =====
 DROP PROCEDURE IF EXISTS sp_file_attente_urgences;
 
 DELIMITER //
@@ -101,7 +101,7 @@ BEGIN
         CASE gravite
             WHEN 'Critique' THEN 1
             WHEN 'Urgent'   THEN 2
-            WHEN 'Modéré'   THEN 3
+            WHEN 'Modere'   THEN 3
             WHEN 'Mineur'   THEN 4
             ELSE 5
         END,
@@ -111,7 +111,7 @@ END //
 DELIMITER ;
 
 
--- ====== 5. [PROCÉDURE ] sp_annuler_urgence =====
+-- ====== 5. [PROCEDURE ] sp_annuler_urgence =====
 DROP PROCEDURE IF EXISTS sp_annuler_urgence;
 
 DELIMITER //
@@ -135,7 +135,7 @@ BEGIN
     DELETE FROM Urgences
     WHERE id = p_id_urgence;
 
-    SELECT 'Admission d''urgence annulée avec succès.' AS Message, p_id_urgence AS id_supprime;
+    SELECT 'Admission d''urgence annulée avec succes.' AS Message, p_id_urgence AS id_supprime;
 END //
 
 DELIMITER ;
@@ -177,10 +177,10 @@ BEGIN
         END IF;
 
         SET v_priorite = CASE v_gravite
-            WHEN 'Critique' THEN 'Priorité 1 - Immédiat'
-            WHEN 'Urgent'   THEN 'Priorité 2 - 30 min'
-            WHEN 'Modéré'   THEN 'Priorité 3 - 1H'
-            WHEN 'Mineur'   THEN 'Priorité 4 - 3H à 5H'
+            WHEN 'Critique' THEN 'Priorite 1 - Immédiat'
+            WHEN 'Urgent'   THEN 'Priorite 2 - 30 min'
+            WHEN 'Modere'   THEN 'Priorite 3 - 1H'
+            WHEN 'Mineur'   THEN 'Priorite 4 - 3H à 5H'
             ELSE 'Inconnu'
         END;
 
@@ -196,7 +196,7 @@ BEGIN
         CASE gravite
             WHEN 'Critique' THEN 1
             WHEN 'Urgent'   THEN 2
-            WHEN 'Modéré'   THEN 3
+            WHEN 'Modere'   THEN 3
             WHEN 'Mineur'   THEN 4
             ELSE 5
         END;

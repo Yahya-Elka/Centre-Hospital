@@ -4,7 +4,7 @@ USE centre_hospitalier;
 CALL sp_admission_urgence('youssef.alami@email.com', 'Mineur');
 CALL sp_admission_urgence('sara.bennani@email.com', 'Critique');
 CALL sp_admission_urgence('karim.tazi@email.com', 'Urgent');
-CALL sp_admission_urgence('nadia.idrissi@email.com', 'Modéré');
+CALL sp_admission_urgence('nadia.idrissi@email.com', 'Modere');
 
 CALL sp_file_attente_urgences();
 

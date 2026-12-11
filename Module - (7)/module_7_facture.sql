@@ -18,7 +18,7 @@ BEGIN
 
     IF p_tarif_journalier IS NULL OR p_tarif_journalier <= 0 THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : le tarif journalier doit être supérieur à 0.';
+            SET MESSAGE_TEXT = 'Erreur : le tarif journalier doit etre superieur à 0.';
     END IF;
 
     SELECT date_entree, date_sortie
@@ -58,7 +58,7 @@ BEGIN
 
     IF p_montant IS NULL OR p_montant <= 0 THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : le montant de la facture doit être supérieur à 0.';
+            SET MESSAGE_TEXT = 'Erreur : le montant de la facture doit etre superieur a 0.';
     END IF;
 
     INSERT INTO Factures (id_patient, montant, date_facture, payee, mode_paiement)
@@ -66,14 +66,14 @@ BEGIN
 
     SELECT
         LAST_INSERT_ID() AS id_facture,
-        'Facture générée avec succès.' AS Message,
+        'Facture generee avec succes.' AS Message,
         p_montant AS Montant,
-        'Impayée' AS Statut;
+        'Impayee' AS Statut;
 END //
 DELIMITER ;
 
 
--- ====== 3. [PROCÉDURE] sp_encaisser_facture =====
+-- ====== 3. [PROCEDURE] sp_encaisser_facture =====
 DROP PROCEDURE IF EXISTS sp_encaisser_facture;
 DELIMITER //
 CREATE PROCEDURE sp_encaisser_facture(
@@ -95,12 +95,12 @@ BEGIN
 
     IF v_payee = TRUE THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : cette facture est déjà payée.';
+            SET MESSAGE_TEXT = 'Erreur : cette facture est deja payee.';
     END IF;
 
-    IF p_mode_paiement NOT IN ('Espèces', 'Carte', 'Chèque', 'Mutuelle') THEN
+    IF p_mode_paiement NOT IN ('Especes', 'Carte', 'Cheque', 'Mutuelle') THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : mode de paiement invalide (autorisé : Espèces, Carte, Chèque, Mutuelle).';
+            SET MESSAGE_TEXT = 'Erreur : mode de paiement invalide (autorise : Especes, Carte, Cheque, Mutuelle).';
     END IF;
 
     UPDATE Factures
@@ -110,13 +110,13 @@ BEGIN
 
     SELECT
         p_id_facture AS id_facture,
-        'Facture encaissée avec succès.' AS Message,
+        'Facture encaissée avec succes.' AS Message,
         p_mode_paiement AS mode_paiement;
 END //
 DELIMITER ;
 
 
--- ====== 4. [PROCÉDURE BONUS] sp_annuler_facture =====
+-- ====== 4. [PROCEDURE BONUS] sp_annuler_facture =====
 DROP PROCEDURE IF EXISTS sp_annuler_facture;
 DELIMITER //
 CREATE PROCEDURE sp_annuler_facture(
@@ -137,13 +137,13 @@ BEGIN
 
     IF v_payee = TRUE THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : impossible d''annuler une facture déjà payée.';
+            SET MESSAGE_TEXT = 'Erreur : impossible d''annuler une facture deja payee.';
     END IF;
 
     DELETE FROM Factures
     WHERE id = p_id_facture;
 
-    SELECT 'Facture annulée avec succès.' AS Message, p_id_facture AS id_supprime;
+    SELECT 'Facture annulee avec succes.' AS Message, p_id_facture AS id_supprime;
 END //
 DELIMITER ;
 
