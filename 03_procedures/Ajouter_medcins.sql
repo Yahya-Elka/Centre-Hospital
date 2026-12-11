@@ -13,7 +13,7 @@ CREATE PROCEDURE AjouterMedecin(
 BEGIN
     DECLARE verification BOOLEAN DEFAULT FALSE;
 
-    SET verification = Verifier_email_medecin(p_email);
+    SET verification = Verifier_email(p_email, 'Medecins');
 
     IF verification = FALSE THEN
         INSERT INTO Medecins (nom, specialite, telephone, email, statut)

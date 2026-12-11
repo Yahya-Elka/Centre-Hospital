@@ -97,7 +97,7 @@ create procedure sp_dossier_complet_patient(in p_email varchar(100))
             select count(*) as nb_facture, 
             coalesce(sum(montant), 0) as montant_total, 
             coalesce(sum(case when payee = 1 then montant else 0 end), 0) as montant_paye,
-            coalesce(sum(case when payee = 0 then montant else 0), 0 end) as montant_impaye
+            coalesce(sum(case when payee = 0 then montant else 0 end), 0) as montant_impaye
             from Factures where id_patient = p_id_patient;
 
         end if;

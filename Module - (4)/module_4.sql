@@ -74,7 +74,7 @@ begin
             r.date_rdv,
             t.description as diagnostic,
             t.medicaments_prescrits,
-            concat(m.nom, ' ', m.prenom) as medecin,
+            m.nom as medecin,
             m.specialite
         from Traitements t
         inner join rendez_vous r on t.id_rdv = r.id

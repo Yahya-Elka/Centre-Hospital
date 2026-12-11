@@ -116,7 +116,7 @@ END //
 DELIMITER ;
 
 
--- ====== 4. [PROCEDURE BONUS] sp_annuler_facture =====
+-- ====== 4. [PROCEDURE ] sp_annuler_facture =====
 DROP PROCEDURE IF EXISTS sp_annuler_facture;
 DELIMITER //
 CREATE PROCEDURE sp_annuler_facture(

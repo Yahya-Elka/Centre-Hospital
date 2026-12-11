@@ -17,7 +17,7 @@ begin
             select 1 
             from Rendez_vous r
             where r.id_medecin = m.id 
-            and r.statut != 'annule' 
+            and r.statut != 'Annulé' 
             and v_date_rdv > date_sub(r.date_rdv, interval 30 minute) 
             and v_date_rdv < date_add(r.date_rdv, interval 30 minute) 
         )
@@ -69,7 +69,7 @@ begin
             (select id from Medecins where email = v_email_m),
             v_date_rdv,
             v_motif,
-            'Planifie'
+            'Planifié'
         );
     end if;
 end //
