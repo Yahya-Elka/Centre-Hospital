@@ -12,14 +12,14 @@ begin
     return exists (
         select 1 
         from Medecins m
-        where m.email = v_email and m.statut != 'en conge'
+        where m.email = v_email and m.statut != 'En congé'
         and not exists (
             select 1 
             from Rendez_vous r
             where r.id_medecin = m.id 
             and r.statut != 'annule' 
-            and r.date_rdv > date_sub(r.date_rdv, interval 30 minute) 
-            and r.date_rdv < date_add(r.date_rdv, interval 30 minute) 
+            and v_date_rdv > date_sub(r.date_rdv, interval 30 minute) 
+            and v_date_rdv < date_add(r.date_rdv, interval 30 minute) 
         )
     );
 end //
@@ -53,7 +53,7 @@ begin
     elseif v_date_rdv < now() then 
         signal sqlstate '45000'
         set message_text = 'error : impossible de planifier dans le passe';
-    elseif (select fn_verifier_disponibilite_rdv(v_email_m)) = 0 then
+    elseif (select fn_verifier_disponibilite_rdv(v_email_m, v_date_rdv)) = 0 then
         signal sqlstate '45000'
         set message_text = 'error : date plein';
     else 
@@ -99,7 +99,7 @@ begin
         set message_text = 'Erreur : statut invalide (Terminé ou Annulé uniquement)';
     elseif new_statut = old_statut then 
         signal sqlstate '45000'
-        set message_text = 'Erreur : c est deja le statut actuel';
+        set message_text = "Erreur : c'est deja le statut actuel";
     elseif old_statut in ('Terminé', 'Annulé') then 
         signal sqlstate '45000'
         set message_text = 'Erreur : impossible de modifier un rendez-vous deja termine ou annule';

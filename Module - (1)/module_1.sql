@@ -42,7 +42,6 @@ create procedure sp_enregistrer_patient(
     in p_adresse varchar(150),
     in p_telephone varchar(20),
     in p_email varchar(100),
-    in p_date_enregistrement date,
     out result varchar(20)
 )
     begin
@@ -50,7 +49,7 @@ create procedure sp_enregistrer_patient(
                 insert into Patients 
                 (nom, prenom, date_naissance, genre, adresse, telephone, email, date_enregistrement)
                 values 
-                (p_nom, p_prenom, p_date_naissance, p_genre, p_adresse, p_telephone, p_email, p_date_enregistrement);
+                (p_nom, p_prenom, p_date_naissance, p_genre, p_adresse, p_telephone, p_email, now());
                 set result = 'Insertion complet';
             else 
                 set result = 'Patient deja insere';
@@ -97,8 +96,8 @@ create procedure sp_dossier_complet_patient(in p_email varchar(100))
             -- infos facture
             select count(*) as nb_facture, 
             coalesce(sum(montant), 0) as montant_total, 
-            coalesce(sum(case when payee = 1 then montant else 0), 0) as montant_paye,
-            coalesce(sum(case when payee = 0 then montant else 0), 0) as montant_impaye
+            coalesce(sum(case when payee = 1 then montant else 0 end), 0) as montant_paye,
+            coalesce(sum(case when payee = 0 then montant else 0), 0 end) as montant_impaye
             from Factures where id_patient = p_id_patient;
 
         end if;
@@ -121,4 +120,3 @@ begin
 end //
 delimiter ;
 
-@id_patient 

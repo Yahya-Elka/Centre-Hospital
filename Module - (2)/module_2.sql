@@ -11,7 +11,7 @@ begin
     declare v_id_medecin int;
     declare old_statut varchar(20);
 
-    -- njibo id w statut l-qdim men table Medecins
+    -- get id and stauts
     select id, statut into v_id_medecin, old_statut 
     from Medecins 
     where email = v_email;
@@ -60,12 +60,12 @@ begin
     ) then
         set result = 'Aucun medecin disponible pour cette specialite';
     else
-        select m.id,m.nom, m.prenom, m.email, m.statut, count(r.id) as nb_rdv_aujourdhui
+        select m.id,m.nom, m.email, m.statut, count(r.id) as nb_rdv_aujourdhui
         from Medecins m
         left join rendez_vous r 
         on m.id = r.id_medecin and date(r.date_rdv) = curdate()
         where m.specialite = v_specialite and m.statut in ('Disponible', 'De garde')
-        group by m.id, m.nom, m.prenom, m.email, m.statut
+        group by m.id, m.nom, m.email, m.statut
         order by nb_rdv_aujourdhui asc;
 
         set result = 'Les medecins disponibles sont affiches';
