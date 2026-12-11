@@ -1,6 +1,6 @@
 USE centre_hospitalier;
 
-MODULE 7 : FACTURATION & ENCAISSEMENT
+-- MODULE 7 : FACTURATION & ENCAISSEMENT
 
 
 DROP FUNCTION IF EXISTS fn_calculer_montant_sejour;
